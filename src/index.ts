@@ -12,7 +12,7 @@ export default class HexletCode {
     { url = '#', method = 'post' }: FormOptions = {},
     configureForm?: (form: FormBuilder<T>) => void,
   ): string {
-    const form = new FormBuilder(template);
+    const form = new FormBuilder<T>(template);
     configureForm?.(form);
 
     return new Tag('form', { action: url, method }, form.renderFields()).toString();

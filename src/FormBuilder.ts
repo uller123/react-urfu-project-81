@@ -6,17 +6,17 @@ type InputOptions = Attributes & {
   as?: 'input' | 'textarea';
 };
 
-type InputField = {
+type InputField = Readonly<{
   kind: 'input' | 'textarea';
   name: string;
   value: string;
-  attributes: Attributes;
-};
+  attributes: Readonly<Attributes>;
+}>;
 
-type SubmitField = {
+type SubmitField = Readonly<{
   kind: 'submit';
   value: string;
-};
+}>;
 
 function escapeText(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -41,9 +41,9 @@ function renderField(field: InputField | SubmitField): string {
 }
 
 export default class FormBuilder<T extends object> {
-  private readonly fields: (InputField | SubmitField)[] = [];
+  private fields: readonly (InputField | SubmitField)[] = [];
 
-  constructor(private readonly template: T) {}
+  constructor(private readonly template: Readonly<T>) {}
 
   input(name: string, { as = 'input', ...attributes }: InputOptions = {}): void {
     if (!Object.hasOwn(this.template, name)) {
@@ -51,11 +51,11 @@ export default class FormBuilder<T extends object> {
     }
 
     const value = String(this.template[name as keyof T] ?? '');
-    this.fields.push({ kind: as, name, value, attributes });
+    this.fields = this.fields.concat({ kind: as, name, value, attributes });
   }
 
   submit(value = 'Save'): void {
-    this.fields.push({ kind: 'submit', value });
+    this.fields = this.fields.concat({ kind: 'submit', value });
   }
 
   renderFields(): string {
