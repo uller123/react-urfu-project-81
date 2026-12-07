@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src __tests__ vitest.config.ts && oxfmt --check src __tests__ vitest.config.ts",
     "test": "vitest run",
-    "test-coverage": "vitest run --coverage"
+    "test-coverage": "vitest run --coverage",
+    "prepare": "npm run build"
   },
   "repository": {
     "type": "git",
