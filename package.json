@@ -5,7 +5,10 @@
   "main": "./dist/index.js",
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings src __tests__ vitest.config.ts && oxfmt --check src __tests__ vitest.config.ts",
+    "test": "vitest run",
+    "test-coverage": "vitest run --coverage"
   },
   "repository": {
     "type": "git",
@@ -23,6 +26,10 @@
     "dist"
   ],
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

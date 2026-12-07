@@ -1,6 +1,7 @@
 # Генератор форм на Typescript
 
 [![hexlet-check](https://github.com/uller123/react-urfu-project-81/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/uller123/react-urfu-project-81/actions)
+[![Quality](https://github.com/uller123/react-urfu-project-81/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/uller123/react-urfu-project-81/actions/workflows/quality.yml)
 
 Библиотека, с помощью которой удобно создавать формы в шаблонах сайтов. Она заметно сокращает код описания формы за счет автоматической обработки ошибок и различных контролов.
 
@@ -18,6 +19,7 @@
 ```bash
 git clone https://github.com/uller123/react-urfu-project-81.git
 cd react-urfu-project-81
+npm ci
 ```
 
 ## Использование
