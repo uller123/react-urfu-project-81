@@ -1,11 +1,47 @@
 import Tag from './Tag.js';
 
-type InputOptions = Record<string, string | number> & {
+type Attributes = Record<string, string | number>;
+
+type InputOptions = Attributes & {
   as?: 'input' | 'textarea';
 };
 
+type InputField = {
+  kind: 'input' | 'textarea';
+  name: string;
+  value: string;
+  attributes: Attributes;
+};
+
+type SubmitField = {
+  kind: 'submit';
+  value: string;
+};
+
+function escapeText(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function renderField(field: InputField | SubmitField): string {
+  const { kind, value } = field;
+
+  if (kind === 'submit') {
+    return new Tag('input', { type: 'submit', value }).toString();
+  }
+
+  const { name, attributes } = field;
+  const labelText = escapeText(name.charAt(0).toUpperCase() + name.slice(1));
+  const label = new Tag('label', { for: attributes.id ?? attributes.name ?? name }, labelText);
+  const control =
+    kind === 'textarea'
+      ? new Tag('textarea', { cols: 20, rows: 40, name, ...attributes }, escapeText(value))
+      : new Tag('input', { name, type: 'text', value, ...attributes });
+
+  return label.toString() + control.toString();
+}
+
 export default class FormBuilder<T extends object> {
-  private readonly fields: Tag[] = [];
+  private readonly fields: (InputField | SubmitField)[] = [];
 
   constructor(private readonly template: T) {}
 
@@ -15,19 +51,14 @@ export default class FormBuilder<T extends object> {
     }
 
     const value = String(this.template[name as keyof T] ?? '');
+    this.fields.push({ kind: as, name, value, attributes });
+  }
 
-    if (as === 'textarea') {
-      const content = value
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;');
-      this.fields.push(new Tag('textarea', { cols: 20, rows: 40, name, ...attributes }, content));
-    } else {
-      this.fields.push(new Tag('input', { name, type: 'text', value, ...attributes }));
-    }
+  submit(value = 'Save'): void {
+    this.fields.push({ kind: 'submit', value });
   }
 
   renderFields(): string {
-    return this.fields.map((field) => field.toString()).join('');
+    return this.fields.map(renderField).join('');
   }
 }

@@ -31,6 +31,7 @@ const template = { name: 'rob', job: 'hexlet', gender: 'm' };
 const form = HexletCode.formFor(template, { url: '/users' }, (f) => {
   f.input('name', { class: 'user-input' });
   f.input('job', { as: 'textarea', rows: 5 });
+  f.submit('Wow');
 });
 
 console.log(form);
@@ -38,8 +39,11 @@ console.log(form);
 
 ```html
 <form action="/users" method="post">
+  <label for="name">Name</label>
   <input name="name" type="text" value="rob" class="user-input">
+  <label for="job">Job</label>
   <textarea cols="20" rows="5" name="job">hexlet</textarea>
+  <input type="submit" value="Wow">
 </form>
 ```
 

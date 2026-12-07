@@ -36,6 +36,42 @@ describe('HexletCode.formFor fields', () => {
     expect(form).toBe(readFixture('form-with-textarea-dimensions'));
   });
 
+  test('adds a submit control with the default caption', () => {
+    const form = HexletCode.formFor(template, { method: 'post' }, (f) => {
+      f.input('name');
+      f.input('job', { as: 'textarea' });
+      f.submit();
+    });
+
+    expect(form).toBe(readFixture('form-with-submit'));
+  });
+
+  test('uses the supplied submit caption', () => {
+    const form = HexletCode.formFor(template, {}, (f) => f.submit('Wow'));
+
+    expect(form).toBe('<form action="#" method="post"><input type="submit" value="Wow"></form>');
+  });
+
+  test('points the label to the supplied id', () => {
+    const form = HexletCode.formFor(template, {}, (f) => f.input('name', { id: 'user-name' }));
+
+    expect(form).toContain('<label for="user-name">Name</label>');
+  });
+
+  test('uses the rendered name in the label when no id is supplied', () => {
+    const form = HexletCode.formFor(template, {}, (f) => f.input('job', { name: 'occupation' }));
+
+    expect(form).toContain('<label for="occupation">Job</label>');
+  });
+
+  test('escapes HTML characters in label text', () => {
+    const form = HexletCode.formFor({ 'project<name>': 'hexlet' }, {}, (f) =>
+      f.input('project<name>'),
+    );
+
+    expect(form).toContain('>Project&lt;name&gt;</label>');
+  });
+
   test('throws when a requested field is missing from the template', () => {
     expect(() =>
       HexletCode.formFor(template, { url: '/users' }, (f) => {
@@ -71,8 +107,11 @@ describe('HexletCode.formFor fields', () => {
 
     expect(form).toBe(
       '<form action="#" method="post">' +
+        '<label for="age">Age</label>' +
         '<input name="age" type="text" value="0">' +
+        '<label for="active">Active</label>' +
         '<input name="active" type="text" value="false">' +
+        '<label for="city">City</label>' +
         '<input name="city" type="text" value="">' +
         '</form>',
     );
