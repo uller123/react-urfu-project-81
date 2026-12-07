@@ -8,24 +8,24 @@ describe('HexletCode.formFor', () => {
     const configureForm = vi.fn();
 
     expect(HexletCode.formFor(template, {}, configureForm)).toBe(
-      '<form action="#" method="post"></form>',
+      '<form method="post" action="#"></form>',
     );
     expect(configureForm).toHaveBeenCalledTimes(1);
   });
 
   test('uses the given URL as the action', () => {
     expect(HexletCode.formFor(template, { url: '/users' }, () => undefined)).toBe(
-      '<form action="/users" method="post"></form>',
+      '<form method="post" action="/users"></form>',
     );
   });
 
   test('uses the given method', () => {
     expect(HexletCode.formFor(template, { method: 'get' })).toBe(
-      '<form action="#" method="get"></form>',
+      '<form method="get" action="#"></form>',
     );
   });
 
   test('uses the default options when called with only the template', () => {
-    expect(HexletCode.formFor(template)).toBe('<form action="#" method="post"></form>');
+    expect(HexletCode.formFor(template)).toBe('<form method="post" action="#"></form>');
   });
 });

@@ -49,7 +49,7 @@ describe('HexletCode.formFor fields', () => {
   test('uses the supplied submit caption', () => {
     const form = HexletCode.formFor(template, {}, (f) => f.submit('Wow'));
 
-    expect(form).toBe('<form action="#" method="post"><input type="submit" value="Wow"></form>');
+    expect(form).toBe('<form method="post" action="#"><input type="submit" value="Wow"></form>');
   });
 
   test('points the label to the supplied id', () => {
@@ -62,6 +62,31 @@ describe('HexletCode.formFor fields', () => {
     const form = HexletCode.formFor(template, {}, (f) => f.input('job', { name: 'occupation' }));
 
     expect(form).toContain('<label for="occupation">Job</label>');
+  });
+
+  test('uses the supplied label text and HTML attributes', () => {
+    const form = HexletCode.formFor(template, {}, (f) => {
+      f.input('name', {
+        label: 'User',
+        labelHtml: { class: 'form-label', id: 'name-label' },
+      });
+      f.submit('Ok');
+    });
+
+    expect(form).toBe(readFixture('form-with-label-attributes'));
+  });
+
+  test('escapes a custom label and omits undefined input attributes', () => {
+    const form = HexletCode.formFor(template, {}, (f) => {
+      f.input('name', { label: '<User>', placeholder: undefined, minlength: 2 });
+    });
+
+    expect(form).toBe(
+      '<form method="post" action="#">' +
+        '<label for="name">&lt;User&gt;</label>' +
+        '<input name="name" type="text" value="rob" minlength="2">' +
+        '</form>',
+    );
   });
 
   test('escapes HTML characters in label text', () => {
@@ -106,7 +131,7 @@ describe('HexletCode.formFor fields', () => {
     });
 
     expect(form).toBe(
-      '<form action="#" method="post">' +
+      '<form method="post" action="#">' +
         '<label for="age">Age</label>' +
         '<input name="age" type="text" value="0">' +
         '<label for="active">Active</label>' +

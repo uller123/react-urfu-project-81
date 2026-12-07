@@ -2,8 +2,11 @@ import Tag from './Tag.js';
 
 type Attributes = Record<string, string | number>;
 
-type InputOptions = Attributes & {
+type InputOptions = {
   as?: 'input' | 'textarea';
+  label?: string;
+  labelHtml?: Readonly<Attributes>;
+  [attribute: string]: string | number | Readonly<Attributes> | undefined;
 };
 
 type InputField = Readonly<{
@@ -11,6 +14,8 @@ type InputField = Readonly<{
   name: string;
   value: string;
   attributes: Readonly<Attributes>;
+  label?: string;
+  labelAttributes: Readonly<Attributes>;
 }>;
 
 type SubmitField = Readonly<{
@@ -29,15 +34,19 @@ function renderField(field: InputField | SubmitField): string {
     return new Tag('input', { type: 'submit', value }).toString();
   }
 
-  const { name, attributes } = field;
-  const labelText = escapeText(name.charAt(0).toUpperCase() + name.slice(1));
-  const label = new Tag('label', { for: attributes.id ?? attributes.name ?? name }, labelText);
+  const { name, attributes, label, labelAttributes } = field;
+  const labelText = label ?? name.charAt(0).toUpperCase() + name.slice(1);
+  const labelTag = new Tag(
+    'label',
+    { for: attributes.id ?? attributes.name ?? name, ...labelAttributes },
+    escapeText(labelText),
+  );
   const control =
     kind === 'textarea'
       ? new Tag('textarea', { cols: 20, rows: 40, name, ...attributes }, escapeText(value))
       : new Tag('input', { name, type: 'text', value, ...attributes });
 
-  return label.toString() + control.toString();
+  return labelTag.toString() + control.toString();
 }
 
 export default class FormBuilder<T extends object> {
@@ -45,13 +54,27 @@ export default class FormBuilder<T extends object> {
 
   constructor(private readonly template: Readonly<T>) {}
 
-  input(name: string, { as = 'input', ...attributes }: InputOptions = {}): void {
+  input(name: string, options: InputOptions = {}): void {
     if (!Object.hasOwn(this.template, name)) {
       throw new Error(`Field '${name}' does not exist in the template.`);
     }
 
+    const { as = 'input', label, labelHtml, ...inputAttributes } = options;
     const value = String(this.template[name as keyof T] ?? '');
-    this.fields = this.fields.concat({ kind: as, name, value, attributes });
+    const attributes = Object.fromEntries(
+      Object.entries(inputAttributes).filter(
+        (entry): entry is [string, string | number] =>
+          typeof entry[1] === 'string' || typeof entry[1] === 'number',
+      ),
+    );
+    this.fields = this.fields.concat({
+      kind: as,
+      name,
+      value,
+      attributes,
+      label,
+      labelAttributes: { ...labelHtml },
+    });
   }
 
   submit(value = 'Save'): void {
