@@ -24,6 +24,25 @@ npm ci
 
 ## Использование
 
+```typescript
+import HexletCode from '@hexlet/code';
+
+const template = { name: 'rob', job: 'hexlet', gender: 'm' };
+const form = HexletCode.formFor(template, { url: '/users' }, (f) => {
+  f.input('name', { class: 'user-input' });
+  f.input('job', { as: 'textarea', rows: 5 });
+});
+
+console.log(form);
+```
+
+```html
+<form action="/users" method="post">
+  <input name="name" type="text" value="rob" class="user-input">
+  <textarea cols="20" rows="5" name="job">hexlet</textarea>
+</form>
+```
+
 <!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
 
 ---
